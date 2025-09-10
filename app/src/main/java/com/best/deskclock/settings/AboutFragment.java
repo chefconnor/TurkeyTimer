@@ -319,7 +319,7 @@ public class AboutFragment extends ScreenFragment
             // Required to update the timer list.
             DataModel.getDataModel().loadTimers();
             // Required to update the tab to display.
-            UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.CLOCKS);
+            UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.ALARMS);
             // Delete all alarms.
             final List<Alarm> alarms = Alarm.getAlarms(requireContext().getContentResolver(), null);
             for (Alarm alarm : alarms) {

@@ -41,6 +41,7 @@ import com.best.deskclock.utils.Utils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 
+import java.io.File;
 import java.io.Serializable;
 import java.util.Arrays;
 
@@ -57,6 +58,8 @@ public class TimerSetupView extends LinearLayout implements View.OnClickListener
      * Updates to the fab are requested via this container.
      */
     private FabContainer mFabContainer;
+
+    // Voice recording handled directly by play button - no UI components needed
 
     public TimerSetupView(Context context) {
         this(context, null);
@@ -168,6 +171,8 @@ public class TimerSetupView extends LinearLayout implements View.OnClickListener
 
         mDeleteButton.setOnClickListener(this);
         mDeleteButton.setOnLongClickListener(this);
+
+        // Voice recording components removed - now handled directly by play button
 
         if (isTablet) {
             final ConstraintLayout.LayoutParams doubleZeroButtonParams = (ConstraintLayout.LayoutParams) doubleZeroButton.getLayoutParams();
@@ -401,4 +406,24 @@ public class TimerSetupView extends LinearLayout implements View.OnClickListener
             updateDeleteAndDivider();
         }
     }
+
+    // Voice recording methods removed - handled directly by TimerFragment
+
+    /**
+     * Gets the current timer ID for recording purposes.
+     * This is a placeholder - in a real implementation, this would be provided
+     * by the parent fragment or activity.
+     */
+    private int getTimerId() {
+        // This should be set by the parent fragment/activity
+        return System.currentTimeMillis() > 0 ? (int) (System.currentTimeMillis() % 1000) : 1;
+    }
+
+    /**
+     * Sets the custom sound for this timer.
+     *
+     * @param soundFile The custom sound file
+     * @param label Optional label for the sound
+     */
+    // Voice recording methods removed - handled in TimerFragment
 }

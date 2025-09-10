@@ -58,7 +58,6 @@ import com.best.deskclock.events.Events;
 import com.best.deskclock.provider.Alarm;
 import com.best.deskclock.settings.PermissionsManagementActivity;
 import com.best.deskclock.settings.SettingsActivity;
-import com.best.deskclock.stopwatch.StopwatchService;
 import com.best.deskclock.timer.TimerService;
 import com.best.deskclock.uidata.TabListener;
 import com.best.deskclock.uidata.UiDataModel;
@@ -232,6 +231,13 @@ public class DeskClock extends AppCompatActivity
         mDeskClockRootView = findViewById(R.id.desk_clock_root_view);
 
         mSnackbarAnchor = findViewById(R.id.content);
+        
+        // Request RECORD_AUDIO permission on startup for voice recording feature
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, 
+                android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            androidx.core.app.ActivityCompat.requestPermissions(this,
+                new String[]{android.Manifest.permission.RECORD_AUDIO}, 1001);
+        }
 
         // Configure the toolbar.
         mToolbar = findViewById(R.id.toolbar);
@@ -556,12 +562,7 @@ public class DeskClock extends AppCompatActivity
      * Check if this is the first time the application has been launched.
      */
     private boolean isFirstLaunch() {
-        final boolean isFirstRun = mPrefs.getBoolean(FirstLaunch.KEY_IS_FIRST_LAUNCH, true);
-        if (isFirstRun) {
-            startActivity(new Intent(this, FirstLaunch.class));
-            finish();
-            return true;
-        }
+        // Skip the first launch splash screen
         return false;
     }
 
@@ -570,12 +571,8 @@ public class DeskClock extends AppCompatActivity
         int itemId = item.getItemId();
         if (itemId == R.id.page_alarm) {
             tab = UiDataModel.Tab.ALARMS;
-        } else if (itemId == R.id.page_clock) {
-            tab = UiDataModel.Tab.CLOCKS;
         } else if (itemId == R.id.page_timer) {
             tab = UiDataModel.Tab.TIMERS;
-        } else if (itemId == R.id.page_stopwatch) {
-            tab = UiDataModel.Tab.STOPWATCH;
         }
 
         if (tab != null) {
@@ -616,10 +613,6 @@ public class DeskClock extends AppCompatActivity
                     case TimerService.ACTION_SHOW_TIMER -> {
                         Events.sendTimerEvent(R.string.action_show, label);
                         UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.TIMERS);
-                    }
-                    case StopwatchService.ACTION_SHOW_STOPWATCH -> {
-                        Events.sendStopwatchEvent(R.string.action_show, label);
-                        UiDataModel.getUiDataModel().setSelectedTab(UiDataModel.Tab.STOPWATCH);
                     }
                 }
             }
@@ -664,16 +657,13 @@ public class DeskClock extends AppCompatActivity
         final boolean screenShouldStayOn;
 
         switch (selectedTab) {
-            case ALARMS, CLOCKS ->
+            case ALARMS ->
                 screenShouldStayOn = SettingsDAO.shouldScreenRemainOn(mPrefs);
 
             case TIMERS ->
                 screenShouldStayOn = DataModel.getDataModel().hasActiveTimer()
                         || SettingsDAO.shouldScreenRemainOn(mPrefs);
 
-            case STOPWATCH ->
-                screenShouldStayOn = DataModel.getDataModel().getStopwatch().isRunning()
-                        || SettingsDAO.shouldScreenRemainOn(mPrefs);
 
             default -> screenShouldStayOn = false;
 
@@ -862,9 +852,7 @@ public class DeskClock extends AppCompatActivity
 
                 switch (newSelectedTab) {
                     case ALARMS -> Events.sendAlarmEvent(R.string.action_show, R.string.label_deskclock);
-                    case CLOCKS -> Events.sendClockEvent(R.string.action_show, R.string.label_deskclock);
                     case TIMERS -> Events.sendTimerEvent(R.string.action_show, R.string.label_deskclock);
-                    case STOPWATCH -> Events.sendStopwatchEvent(R.string.action_show, R.string.label_deskclock);
                 }
             }
 

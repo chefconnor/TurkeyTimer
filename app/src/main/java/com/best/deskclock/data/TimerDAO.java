@@ -79,6 +79,16 @@ public final class TimerDAO {
      */
     private static final String DELETE_AFTER_USE = "delete_after_use_";
 
+    /**
+     * Prefix for a key to a preference that stores the custom sound URI.
+     */
+    private static final String CUSTOM_SOUND_URI = "custom_sound_uri_";
+
+    /**
+     * Prefix for a key to a preference that stores the custom sound label.
+     */
+    private static final String CUSTOM_SOUND_LABEL = "custom_sound_label_";
+
     private TimerDAO() {
     }
 
@@ -108,8 +118,11 @@ public final class TimerDAO {
                 final String label = prefs.getString(LABEL + id, null);
                 final String buttonTime = prefs.getString(BUTTON_TIME + id, "1");
                 final boolean deleteAfterUse = prefs.getBoolean(DELETE_AFTER_USE + id, false);
+                final String customSoundUri = prefs.getString(CUSTOM_SOUND_URI + id, null);
+                final String customSoundLabel = prefs.getString(CUSTOM_SOUND_LABEL + id, null);
                 timers.add(new Timer(id, state, length, totalLength, lastStartTime,
-                        lastWallClockTime, remainingTime, label, buttonTime, deleteAfterUse));
+                        lastWallClockTime, remainingTime, label, buttonTime, deleteAfterUse,
+                        customSoundUri, customSoundLabel));
             }
         }
 
@@ -141,13 +154,16 @@ public final class TimerDAO {
         editor.putString(LABEL + id, timer.getLabel());
         editor.putString(BUTTON_TIME + id, timer.getButtonTime());
         editor.putBoolean(DELETE_AFTER_USE + id, timer.getDeleteAfterUse());
+        editor.putString(CUSTOM_SOUND_URI + id, timer.getCustomSoundUri());
+        editor.putString(CUSTOM_SOUND_LABEL + id, timer.getCustomSoundLabel());
 
         editor.apply();
 
         // Return a new timer with the generated timer id present.
         return new Timer(id, timer.getState(), timer.getLength(), timer.getTotalLength(),
                 timer.getLastStartTime(), timer.getLastWallClockTime(), timer.getRemainingTime(),
-                timer.getLabel(), timer.getButtonTime(), timer.getDeleteAfterUse());
+                timer.getLabel(), timer.getButtonTime(), timer.getDeleteAfterUse(),
+                timer.getCustomSoundUri(), timer.getCustomSoundLabel());
     }
 
     /**
@@ -167,6 +183,8 @@ public final class TimerDAO {
         editor.putString(LABEL + id, timer.getLabel());
         editor.putString(BUTTON_TIME + id, timer.getButtonTime());
         editor.putBoolean(DELETE_AFTER_USE + id, timer.getDeleteAfterUse());
+        editor.putString(CUSTOM_SOUND_URI + id, timer.getCustomSoundUri());
+        editor.putString(CUSTOM_SOUND_LABEL + id, timer.getCustomSoundLabel());
 
         editor.apply();
     }
@@ -199,6 +217,8 @@ public final class TimerDAO {
         editor.remove(LABEL + id);
         editor.remove(BUTTON_TIME + id);
         editor.remove(DELETE_AFTER_USE + id);
+        editor.remove(CUSTOM_SOUND_URI + id);
+        editor.remove(CUSTOM_SOUND_LABEL + id);
 
         editor.apply();
     }

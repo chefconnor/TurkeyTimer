@@ -136,8 +136,27 @@ public final class Timer {
      */
     private final boolean mDeleteAfterUse;
 
+    /**
+     * URI to a custom sound recording for this timer; null if using default sound.
+     */
+    private final String mCustomSoundUri;
+
+    /**
+     * User-friendly label for the custom sound; null if using default sound.
+     */
+    private final String mCustomSoundLabel;
+
+    // Backward compatibility constructor - existing code uses this
     Timer(int id, State state, long length, long totalLength, long lastStartTime,
           long lastWallClockTime, long remainingTime, String label, String buttonTime, boolean deleteAfterUse) {
+        this(id, state, length, totalLength, lastStartTime, lastWallClockTime, remainingTime,
+             label, buttonTime, deleteAfterUse, null, null);
+    }
+
+    // Full constructor with custom sound support
+    Timer(int id, State state, long length, long totalLength, long lastStartTime,
+          long lastWallClockTime, long remainingTime, String label, String buttonTime, boolean deleteAfterUse,
+          String customSoundUri, String customSoundLabel) {
         mId = id;
         mState = state;
         mLength = length;
@@ -148,6 +167,8 @@ public final class Timer {
         mLabel = label;
         mButtonTime = buttonTime;
         mDeleteAfterUse = deleteAfterUse;
+        mCustomSoundUri = customSoundUri;
+        mCustomSoundLabel = customSoundLabel;
     }
 
     public int getId() {
@@ -175,7 +196,8 @@ public final class Timer {
         }
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime,
-                mLastStartWallClockTime, mRemainingTime, label, mButtonTime, mDeleteAfterUse);
+                mLastStartWallClockTime, mRemainingTime, label, mButtonTime, mDeleteAfterUse,
+                mCustomSoundUri, mCustomSoundLabel);
     }
 
     /**
@@ -191,7 +213,7 @@ public final class Timer {
         }
 
         return new Timer(mId, mState, newLength, newLength, mLastStartTime, mLastStartWallClockTime,
-                newLength, mLabel, mButtonTime, mDeleteAfterUse
+                newLength, mLabel, mButtonTime, mDeleteAfterUse, mCustomSoundUri, mCustomSoundLabel
         );
     }
 
@@ -204,7 +226,35 @@ public final class Timer {
         }
 
         return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime,
-                mLastStartWallClockTime, mRemainingTime, mLabel, buttonTime, mDeleteAfterUse);
+                mLastStartWallClockTime, mRemainingTime, mLabel, buttonTime, mDeleteAfterUse,
+                mCustomSoundUri, mCustomSoundLabel);
+    }
+
+    /**
+     * @return a copy of this timer with the given custom sound URI and label
+     */
+    Timer setCustomSound(String customSoundUri, String customSoundLabel) {
+        if (TextUtils.equals(mCustomSoundUri, customSoundUri) && 
+            TextUtils.equals(mCustomSoundLabel, customSoundLabel)) {
+            return this;
+        }
+
+        return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime,
+                mLastStartWallClockTime, mRemainingTime, mLabel, mButtonTime, mDeleteAfterUse,
+                customSoundUri, customSoundLabel);
+    }
+
+    /**
+     * @return a copy of this timer with custom sound removed (using default sound)
+     */
+    Timer clearCustomSound() {
+        if (mCustomSoundUri == null) {
+            return this;
+        }
+
+        return new Timer(mId, mState, mLength, mTotalLength, mLastStartTime,
+                mLastStartWallClockTime, mRemainingTime, mLabel, mButtonTime, mDeleteAfterUse,
+                null, null);
     }
 
     public long getLength() {
@@ -217,6 +267,21 @@ public final class Timer {
 
     public boolean getDeleteAfterUse() {
         return mDeleteAfterUse;
+    }
+
+    public String getCustomSoundUri() {
+        return mCustomSoundUri;
+    }
+
+    public String getCustomSoundLabel() {
+        return mCustomSoundLabel;
+    }
+
+    /**
+     * @return true if this timer has a custom sound recording
+     */
+    public boolean hasCustomSound() {
+        return mCustomSoundUri != null && !mCustomSoundUri.isEmpty();
     }
 
     public boolean isReset() {
@@ -292,7 +357,8 @@ public final class Timer {
         }
 
         return new Timer(mId, state, mLength, totalLength, lastStartTime,
-                lastWallClockTime, remainingTime, mLabel, mButtonTime, mDeleteAfterUse);
+                lastWallClockTime, remainingTime, mLabel, mButtonTime, mDeleteAfterUse,
+                mCustomSoundUri, mCustomSoundLabel);
     }
 
     /**
@@ -342,7 +408,7 @@ public final class Timer {
         }
 
         return new Timer(mId, RUNNING, mLength, mTotalLength, now(), wallClock(), mRemainingTime,
-                mLabel, mButtonTime, mDeleteAfterUse);
+                mLabel, mButtonTime, mDeleteAfterUse, mCustomSoundUri, mCustomSoundLabel);
     }
 
     /**
@@ -357,7 +423,7 @@ public final class Timer {
 
         final long remainingTime = getRemainingTime();
         return new Timer(mId, PAUSED, mLength, mTotalLength, UNUSED, UNUSED, remainingTime, mLabel,
-                mButtonTime, mDeleteAfterUse);
+                mButtonTime, mDeleteAfterUse, mCustomSoundUri, mCustomSoundLabel);
     }
 
     /**
@@ -370,7 +436,7 @@ public final class Timer {
 
         final long remainingTime = Math.min(0L, getRemainingTime());
         return new Timer(mId, EXPIRED, mLength, 0L, now(), wallClock(), remainingTime, mLabel,
-                mButtonTime, mDeleteAfterUse);
+                mButtonTime, mDeleteAfterUse, mCustomSoundUri, mCustomSoundLabel);
     }
 
     /**
@@ -383,7 +449,7 @@ public final class Timer {
 
         final long remainingTime = Math.min(0L, getRemainingTime());
         return new Timer(mId, MISSED, mLength, 0L, now(), wallClock(), remainingTime, mLabel,
-                mButtonTime, mDeleteAfterUse);
+                mButtonTime, mDeleteAfterUse, mCustomSoundUri, mCustomSoundLabel);
     }
 
     /**
@@ -395,7 +461,7 @@ public final class Timer {
         }
 
         return new Timer(mId, RESET, mLength, mLength, UNUSED, UNUSED, mLength, mLabel,
-                mButtonTime, mDeleteAfterUse);
+                mButtonTime, mDeleteAfterUse, mCustomSoundUri, mCustomSoundLabel);
     }
 
     /**
@@ -413,7 +479,7 @@ public final class Timer {
         final long delta = Math.max(0, wallClockTime - mLastStartWallClockTime);
         final long remainingTime = mRemainingTime - delta;
         return new Timer(mId, mState, mLength, mTotalLength, timeSinceBoot, wallClockTime,
-                remainingTime, mLabel, mButtonTime, mDeleteAfterUse);
+                remainingTime, mLabel, mButtonTime, mDeleteAfterUse, mCustomSoundUri, mCustomSoundLabel);
     }
 
     /**
@@ -435,7 +501,7 @@ public final class Timer {
             return this;
         }
         return new Timer(mId, mState, mLength, mTotalLength, timeSinceBoot, wallClockTime,
-                remainingTime, mLabel, mButtonTime, mDeleteAfterUse);
+                remainingTime, mLabel, mButtonTime, mDeleteAfterUse, mCustomSoundUri, mCustomSoundLabel);
     }
 
     /**

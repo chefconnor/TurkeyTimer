@@ -22,13 +22,22 @@
         android:orientation="horizontal"
         app:layout_constraintGuide_percent="@fraction/timer_setup_time_bottom_percent" />
 
-    <include layout="@layout/timer_setup_time"
+    <LinearLayout
+        android:id="@+id/timer_setup_time_section"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/timer_setup_time_bottom" />
+        app:layout_constraintBottom_toTopOf="@id/timer_setup_time_bottom">
+
+        <include layout="@layout/timer_setup_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+    </LinearLayout>
 
     <include
         layout="@layout/timer_setup_digits"

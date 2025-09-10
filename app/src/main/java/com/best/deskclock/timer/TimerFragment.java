@@ -6,6 +6,11 @@
 
 package com.best.deskclock.timer;
 
+import java.io.File;
+import java.io.IOException;
+
+import android.util.Log;
+
 import static android.view.View.ALPHA;
 import static android.view.View.GONE;
 import static android.view.View.INVISIBLE;
@@ -60,6 +65,7 @@ import java.util.Objects;
  */
 public final class TimerFragment extends DeskClockFragment {
 
+    private static final String TAG = "TimerFragment";
     private static final String EXTRA_TIMER_SETUP = "com.best.deskclock.action.TIMER_SETUP";
 
     private static final String KEY_TIMER_SETUP_STATE = "timer_setup_input";
@@ -237,7 +243,7 @@ public final class TimerFragment extends DeskClockFragment {
                 fab.setVisibility(VISIBLE);
             } else if (mCurrentView == getTimerCreationView()) {
                 if (hasValidInput()) {
-                    fab.setImageResource(R.drawable.ic_fab_play);
+                    fab.setImageResource(R.drawable.ic_play_record);  // Custom turkey timer play/record button
                     fab.setContentDescription(mContext.getString(R.string.timer_start));
                     fab.setVisibility(VISIBLE);
                 } else {
@@ -318,30 +324,208 @@ public final class TimerFragment extends DeskClockFragment {
         if (mCurrentView == mTimersView) {
             animateToView(getTimerCreationView(), true);
         } else if (mCurrentView == getTimerCreationView()) {
-            mCreatingTimer = true;
-            try {
-                // Create the new timer.
-                final long timerLength = getTimeInMillis();
-                String defaultTimeToAddToTimer = String.valueOf(SettingsDAO.getDefaultTimeToAddToTimer(mPrefs));
-                final Timer timer = DataModel.getDataModel().addTimer(timerLength, "",
-                        defaultTimeToAddToTimer, false);
-                Events.sendTimerEvent(R.string.action_create, R.string.label_deskclock);
-
-                // Start the new timer.
-                DataModel.getDataModel().startTimer(timer);
-                Events.sendTimerEvent(R.string.action_start, R.string.label_deskclock);
-                Utils.setVibrationTime(mContext, 50);
-            } finally {
-                mCreatingTimer = false;
+            // Just a tap - use default turkey sound and show helpful message
+            
+            // Copy the default turkey sound to internal storage so it can be accessed like recordings
+            TimerRecordingStorage storage = new TimerRecordingStorage(getContext());
+            File turkeyFile = new File(storage.getRecordingsDirectory(), "turkey_default.m4a");
+            
+            // Copy from raw resource to internal storage if not already there
+            if (!turkeyFile.exists()) {
+                try {
+                    java.io.InputStream input = getContext().getResources().openRawResource(
+                        getContext().getResources().getIdentifier("turkey_default", "raw", getContext().getPackageName()));
+                    java.io.FileOutputStream output = new java.io.FileOutputStream(turkeyFile);
+                    
+                    byte[] buffer = new byte[1024];
+                    int bytes;
+                    while ((bytes = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, bytes);
+                    }
+                    
+                    input.close();
+                    output.close();
+                } catch (IOException e) {
+                    Log.e(TAG, "Failed to copy turkey sound", e);
+                }
             }
-
-            // Return to the list of timers.
-            animateToView(mTimersView, false);
+            
+            // Create timer with turkey sound
+            createAndStartTimer(turkeyFile, "Turkey!");
+            
+            // Show helpful snackbar about holding for custom recording
+            com.google.android.material.snackbar.Snackbar.make(
+                fab, 
+                "You can hold the play button to record a custom sound", 
+                com.google.android.material.snackbar.Snackbar.LENGTH_LONG
+            ).show();
         }
     }
 
     @Override
     public void onFabLongClick(@NonNull ImageView fab) {
+        if (mCurrentView == getTimerCreationView()) {
+            // Long press - start recording
+            startHoldToRecord(fab);
+        }
+    }
+    
+    private void createAndStartTimer(File recordingFile, String label) {
+        final long timerLength = getTimeInMillis();
+        String defaultTimeToAddToTimer = String.valueOf(SettingsDAO.getDefaultTimeToAddToTimer(mPrefs));
+        
+        mCreatingTimer = true;
+        try {
+            String customSoundUri = recordingFile != null ? 
+                    android.net.Uri.fromFile(recordingFile).toString() : null;
+            final Timer timer = DataModel.getDataModel().addTimer(timerLength, "",
+                    defaultTimeToAddToTimer, false, customSoundUri, label);
+            Events.sendTimerEvent(R.string.action_create, R.string.label_deskclock);
+
+            // Start the new timer.
+            DataModel.getDataModel().startTimer(timer);
+            Events.sendTimerEvent(R.string.action_start, R.string.label_deskclock);
+            Utils.setVibrationTime(mContext, 50);
+        } finally {
+            mCreatingTimer = false;
+        }
+        // Return to the list of timers.
+        animateToView(mTimersView, false);
+    }
+    
+    private void startHoldToRecord(ImageView fab) {
+        // Implementation for hold-to-record will be added
+        // For now, just create timer with recording
+        showRecordingSnackbar(fab);
+    }
+    
+    private void showRecordingSnackbar(ImageView fab) {
+        // Show big HOLD message
+        final com.google.android.material.snackbar.Snackbar snackbar = 
+            com.google.android.material.snackbar.Snackbar.make(
+                fab, "HOLD TO RECORD", com.google.android.material.snackbar.Snackbar.LENGTH_INDEFINITE);
+        
+        // Make the text bigger and bolder
+        View snackbarView = snackbar.getView();
+        android.widget.TextView textView = snackbarView.findViewById(
+            com.google.android.material.R.id.snackbar_text);
+        textView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 24);
+        textView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        textView.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        
+        snackbar.show();
+        
+        // Start recording logic will be implemented here
+        startRecordingWithHold(fab, snackbar);
+    }
+    
+    private void startRecordingWithHold(ImageView fab, com.google.android.material.snackbar.Snackbar snackbar) {
+        final VoiceRecorder recorder = new VoiceRecorder();
+        final TimerRecordingStorage storage = new TimerRecordingStorage(getContext());
+        // Use a temporary timer ID (0) for new timer recordings
+        final File recordingFile = storage.createRecordingFile(0);
+        
+        // Prepare the recorder with the file and callback
+        boolean prepared = recorder.prepare(recordingFile, new VoiceRecorder.RecordingCallback() {
+            @Override
+            public void onRecordingStarted() {
+                // Update snackbar to show recording
+                getActivity().runOnUiThread(() -> {
+                    View snackbarView = snackbar.getView();
+                    android.widget.TextView textView = snackbarView.findViewById(
+                        com.google.android.material.R.id.snackbar_text);
+                    textView.setText("RECORDING...");
+                });
+            }
+            
+            @Override
+            public void onRecordingStopped(File file, long durationMs) {
+                // Recording stopped, now normalize
+                File normalizedFile = new File(recordingFile.getParentFile(), 
+                    "normalized_" + recordingFile.getName());
+                    
+                AudioNormalizer.normalizeAudio(recordingFile, normalizedFile,
+                    new AudioNormalizer.NormalizationCallback() {
+                        @Override
+                        public void onNormalizationStarted() {}
+                        
+                        @Override
+                        public void onNormalizationProgress(int progress) {}
+                        
+                        @Override
+                        public void onNormalizationComplete(File normalizedFile, float gainApplied) {
+                            getActivity().runOnUiThread(() -> {
+                                createAndStartTimer(normalizedFile, "Voice Reminder");
+                            });
+                        }
+                        
+                        @Override
+                        public void onNormalizationError(String error, Exception cause) {
+                            getActivity().runOnUiThread(() -> {
+                                com.google.android.material.snackbar.Snackbar.make(
+                                    fab, "Recording error: " + error, 
+                                    com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+                                createAndStartTimer(null, null);
+                            });
+                        }
+                    });
+            }
+            
+            @Override
+            public void onRecordingError(String error, Exception cause) {
+                getActivity().runOnUiThread(() -> {
+                    snackbar.dismiss();
+                    com.google.android.material.snackbar.Snackbar.make(
+                        fab, "Recording failed: " + error, 
+                        com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+                });
+            }
+            
+            @Override
+            public void onAmplitudeUpdate(int amplitude, long elapsedMs) {
+                // Could update UI with amplitude if needed
+            }
+        });
+        
+        if (!prepared) {
+            snackbar.dismiss();
+            com.google.android.material.snackbar.Snackbar.make(
+                fab, "Failed to prepare recorder", 
+                com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Start recording
+        if (!recorder.startRecording()) {
+            snackbar.dismiss();
+            com.google.android.material.snackbar.Snackbar.make(
+                fab, "Failed to start recording", 
+                com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Set up touch listener to stop recording when released
+        fab.setOnTouchListener((v, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+                // Released - stop recording
+                recorder.stopRecording();
+                snackbar.dismiss();
+                
+                // Remove touch listener
+                fab.setOnTouchListener(null);
+                return true;
+            }
+            return false;
+        });
+        
+        // Auto-stop after 5 seconds
+        fab.postDelayed(() -> {
+            if (recorder.isRecording()) {
+                recorder.stopRecording();
+                snackbar.dismiss();
+                fab.setOnTouchListener(null);
+            }
+        }, 5000);
     }
 
     @Override

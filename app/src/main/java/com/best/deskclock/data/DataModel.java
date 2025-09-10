@@ -370,6 +370,21 @@ public final class DataModel {
     }
 
     /**
+     * @param length          the length of the timer in milliseconds
+     * @param label           describes the purpose of the timer
+     * @param buttonTime      the time indicated in the timer time add button
+     * @param deleteAfterUse  {@code true} indicates the timer should be deleted when it is reset
+     * @param customSoundUri  URI to a custom sound recording, or null for default
+     * @param customSoundLabel user-friendly label for the custom sound
+     * @return the newly added timer
+     */
+    public Timer addTimer(long length, String label, String buttonTime, boolean deleteAfterUse,
+                         String customSoundUri, String customSoundLabel) {
+        enforceMainLooper();
+        return mTimerModel.addTimer(length, label, buttonTime, deleteAfterUse, customSoundUri, customSoundLabel);
+    }
+
+    /**
      * @param timer the timer to be removed
      */
     public void removeTimer(Timer timer) {

@@ -16,6 +16,7 @@ import android.os.Vibrator;
 
 import com.best.deskclock.data.DataModel;
 import com.best.deskclock.data.SettingsDAO;
+import com.best.deskclock.data.Timer;
 import com.best.deskclock.ringtone.AsyncRingtonePlayer;
 import com.best.deskclock.ringtone.RingtonePlayer;
 import com.best.deskclock.utils.LogUtils;
@@ -53,29 +54,61 @@ public abstract class TimerKlaxon {
     }
 
     public static void start(Context context, SharedPreferences prefs) {
+        start(context, prefs, null);
+    }
+
+    public static void start(Context context, SharedPreferences prefs, Timer timer) {
         // Make sure we are stopped before starting
         stop(context, prefs);
         LogUtils.i("TimerKlaxon.start()");
 
-        // Look up user-selected timer ringtone.
-        if (DataModel.getDataModel().isTimerRingtoneSilent()) {
-            // Special case: Silent ringtone
-            LogUtils.i("Playing silent ringtone for timer");
-        } else {
-            Uri uri = DataModel.getDataModel().getTimerRingtoneUri();
-            if (RingtoneUtils.isRandomRingtone(uri)) {
-                uri = RingtoneUtils.getRandomRingtoneUri();
-            } else if (RingtoneUtils.isRandomCustomRingtone(uri)) {
-                uri = RingtoneUtils.getRandomCustomRingtoneUri();
+        // Check for custom sound first
+        Uri soundUri = null;
+        if (timer != null && timer.hasCustomSound()) {
+            try {
+                soundUri = Uri.parse(timer.getCustomSoundUri());
+                LogUtils.i("Using custom sound for timer: " + timer.getCustomSoundLabel());
+            } catch (Exception e) {
+                LogUtils.w("Failed to parse custom sound URI, falling back to default", e);
+                soundUri = null;
             }
+        }
 
+        // Fall back to user-selected timer ringtone if no custom sound
+        if (soundUri == null) {
+            if (DataModel.getDataModel().isTimerRingtoneSilent()) {
+                // Special case: Silent ringtone
+                LogUtils.i("Playing silent ringtone for timer");
+                soundUri = null;
+            } else {
+                soundUri = DataModel.getDataModel().getTimerRingtoneUri();
+                if (RingtoneUtils.isRandomRingtone(soundUri)) {
+                    soundUri = RingtoneUtils.getRandomRingtoneUri();
+                } else if (RingtoneUtils.isRandomCustomRingtone(soundUri)) {
+                    soundUri = RingtoneUtils.getRandomCustomRingtoneUri();
+                }
+            }
+        }
+
+        // Play the sound if we have one
+        if (soundUri != null) {
             // Crescendo duration always in milliseconds
             final int crescendoDuration = SettingsDAO.getTimerVolumeCrescendoDuration(prefs) * 1000;
 
-            if (SettingsDAO.isAdvancedAudioPlaybackEnabled(prefs)) {
-                getRingtonePlayer(context).play(uri, crescendoDuration);
-            } else {
-                getAsyncRingtonePlayer(context).play(uri, crescendoDuration);
+            try {
+                if (SettingsDAO.isAdvancedAudioPlaybackEnabled(prefs)) {
+                    getRingtonePlayer(context).play(soundUri, crescendoDuration);
+                } else {
+                    getAsyncRingtonePlayer(context).play(soundUri, crescendoDuration);
+                }
+            } catch (Exception e) {
+                LogUtils.e("Failed to play sound, trying fallback", e);
+                // Try fallback to default sound
+                if (timer != null && timer.hasCustomSound()) {
+                    // Retry with default sound if custom sound failed
+                    start(context, prefs, null);
+                    return;
+                }
             }
         }
 

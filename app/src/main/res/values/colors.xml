@@ -6,38 +6,37 @@
 -->
 
 <resources>
-    <!-- MATERIAL COLORS -->
+    <!-- MATERIAL COLORS - TURKEY THEME -->
     <!--
-    Source: https://github.com/material-components/material-components-android/blob/master/docs/theming/Color.md
-    Converted to hex value
+    Updated to use turkey timer brown and orange colors
     -->
-    <color name="md_theme_primary">#475D92</color>
+    <color name="md_theme_primary">#CD853F</color>  <!-- Peru/light brown -->
     <color name="md_theme_onPrimary">#FFFFFF</color>
-    <color name="md_theme_primaryContainer">#D9E2FF</color>
-    <color name="md_theme_onPrimaryContainer">#001945</color>
-    <color name="md_theme_inversePrimary">#B0C6FF</color>
-    <color name="md_theme_primaryFixed">#D9E2FF</color>
-    <color name="md_theme_primaryFixedDim">#B0C6FF</color>
-    <color name="md_theme_onPrimaryFixed">#001945</color>
-    <color name="md_theme_onPrimaryFixedVariant">#2F4578</color>
+    <color name="md_theme_primaryContainer">#FFDEAD</color>  <!-- Navajo white -->
+    <color name="md_theme_onPrimaryContainer">#3E2723</color>  <!-- Dark brown text -->
+    <color name="md_theme_inversePrimary">#F4A460</color>  <!-- Sandy brown -->
+    <color name="md_theme_primaryFixed">#FFDEAD</color>
+    <color name="md_theme_primaryFixedDim">#F4A460</color>
+    <color name="md_theme_onPrimaryFixed">#3E2723</color>
+    <color name="md_theme_onPrimaryFixedVariant">#8B4513</color>  <!-- Saddle brown -->
 
-    <color name="md_theme_secondary">#575E71</color>
+    <color name="md_theme_secondary">#A0522D</color>  <!-- Sienna -->
     <color name="md_theme_onSecondary">#FFFFFF</color>
-    <color name="md_theme_secondaryContainer">#DCE2F9</color>
-    <color name="md_theme_onSecondaryContainer">#151B2C</color>
-    <color name="md_theme_secondaryFixed">#DCE2F9</color>
-    <color name="md_theme_secondaryFixedDim">#C0C6DC</color>
-    <color name="md_theme_onSecondaryFixed">#151B2C</color>
-    <color name="md_theme_onSecondaryFixedVariant">#404659</color>
+    <color name="md_theme_secondaryContainer">#FFE4C4</color>  <!-- Bisque -->
+    <color name="md_theme_onSecondaryContainer">#3E2723</color>
+    <color name="md_theme_secondaryFixed">#FFE4C4</color>
+    <color name="md_theme_secondaryFixedDim">#DEB887</color>  <!-- Burlywood -->
+    <color name="md_theme_onSecondaryFixed">#3E2723</color>
+    <color name="md_theme_onSecondaryFixedVariant">#8B4513</color>
 
-    <color name="md_theme_tertiary">#725572</color>
+    <color name="md_theme_tertiary">#D2691E</color>  <!-- Chocolate -->
     <color name="md_theme_onTertiary">#FFFFFF</color>
-    <color name="md_theme_tertiaryContainer">#FDD7FA</color>
-    <color name="md_theme_onTertiaryContainer">#2A122C</color>
-    <color name="md_theme_tertiaryFixed">#FDD7FA</color>
-    <color name="md_theme_tertiaryFixedDim">#E0BBDD</color>
-    <color name="md_theme_onTertiaryFixed">#2A122C</color>
-    <color name="md_theme_onTertiaryFixedVariant">#593D59</color>
+    <color name="md_theme_tertiaryContainer">#FFE4B5</color>  <!-- Moccasin -->
+    <color name="md_theme_onTertiaryContainer">#3E2723</color>
+    <color name="md_theme_tertiaryFixed">#FFE4B5</color>
+    <color name="md_theme_tertiaryFixedDim">#FFDAB9</color>  <!-- Peach puff -->
+    <color name="md_theme_onTertiaryFixed">#3E2723</color>
+    <color name="md_theme_onTertiaryFixedVariant">#A0522D</color>
 
     <color name="md_theme_error">#B3261E</color>
     <color name="md_theme_onError">#FFFFFF</color>
@@ -56,14 +55,14 @@
     <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
     <color name="md_theme_surfaceContainerHighest">#E1E2EC</color>
 
-    <!-- WIDGET COLORS -->
-    <color name="widget_background_color">#EEF0FF</color>
-    <color name="digital_widget_time_color">#475D92</color>
-    <color name="widget_text_color">#1D1B20</color>
-    <color name="vertical_digital_widget_hour_color">#575E71</color>
-    <color name="vertical_digital_widget_minute_color">#475D92</color>
-    <color name="next_alarm_widget_title_color">#575E71</color>
-    <color name="next_alarm_widget_alarm_color">#475D92</color>
+    <!-- WIDGET COLORS - TURKEY THEME -->
+    <color name="widget_background_color">#FFF8DC</color>  <!-- Cornsilk -->
+    <color name="digital_widget_time_color">#CD853F</color>  <!-- Peru -->
+    <color name="widget_text_color">#1D1B20</color>  <!-- Keep black text -->
+    <color name="vertical_digital_widget_hour_color">#A0522D</color>  <!-- Sienna -->
+    <color name="vertical_digital_widget_minute_color">#CD853F</color>  <!-- Peru -->
+    <color name="next_alarm_widget_title_color">#A0522D</color>  <!-- Sienna -->
+    <color name="next_alarm_widget_alarm_color">#CD853F</color>  <!-- Peru -->
 
     <!--
     TO FIND ACCENT COLORS (except for Black colors):
@@ -232,6 +231,23 @@
     <color name="yellowColorSecondary">#706A59</color>
     <color name="yellowColorTertiary">#B6A147</color>
 
+    <!-- TURKEY TIMER COLORS -->
+    <!-- Light browns, oranges, and dark browns for turkey theme -->
+    <color name="turkeyColorAccent">#D2691E</color>  <!-- Chocolate brown -->
+    <color name="turkeyColorPrimary">#CD853F</color>  <!-- Peru/light brown -->
+    <color name="turkeyPrimaryInverse">#F4A460</color>  <!-- Sandy brown -->
+    <color name="turkeyPrimaryContainer">#FFDEAD</color>  <!-- Navajo white -->
+    <color name="turkeyOnPrimary">#FFFFFF</color>
+    <color name="turkeySecondaryContainer">#FFE4C4</color>  <!-- Bisque -->
+    <color name="turkeyColorSurface">#FFF8DC</color>  <!-- Cornsilk -->
+    <color name="turkeySurfaceContainerHighest">#F5DEB3</color>  <!-- Wheat -->
+    <color name="turkeyColorBackground">#FFFAF0</color>  <!-- Floral white -->
+    <color name="turkeyColorSecondary">#8B4513</color>  <!-- Saddle brown -->
+    <color name="turkeyColorTertiary">#A0522D</color>  <!-- Sienna -->
+    <color name="turkeyOrange">#FF8C00</color>  <!-- Dark orange -->
+    <color name="turkeyLightOrange">#FFA500</color>  <!-- Orange -->
+    <color name="turkeyDarkBrown">#654321</color>  <!-- Dark brown -->
+    
     <!-- MISCELLANEOUS -->
     <!-- https://m2.material.io/design/color/the-color-system.html#tools-for-picking-colors : n°400 -->
     <color name="colorGranted">#66BB6A</color>

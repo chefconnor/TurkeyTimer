@@ -11,6 +11,11 @@ import static com.best.deskclock.settings.PreferencesDefaultValues.SPINNER_TIME_
 import static com.best.deskclock.uidata.UiDataModel.Tab.ALARMS;
 
 import android.content.Context;
+import android.net.Uri;
+import android.util.Log;
+import android.view.MotionEvent;
+import java.io.File;
+import java.io.IOException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -40,10 +45,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.best.deskclock.alarms.AlarmDelayPickerDialogFragment;
+import com.best.deskclock.alarms.AlarmRecordingStorage;
 import com.best.deskclock.alarms.AlarmTimeClickHandler;
 import com.best.deskclock.alarms.AlarmUpdateHandler;
 import com.best.deskclock.alarms.ScrollHandler;
 import com.best.deskclock.alarms.SpinnerTimePickerDialogFragment;
+import com.best.deskclock.timer.AudioNormalizer;
+import com.best.deskclock.timer.TimerRecordingStorage;
+import com.best.deskclock.timer.VoiceRecorder;
 import com.best.deskclock.alarms.dataadapter.AlarmItemHolder;
 import com.best.deskclock.alarms.dataadapter.AlarmItemViewHolder;
 import com.best.deskclock.alarms.dataadapter.CollapsedAlarmViewHolder;
@@ -81,10 +90,12 @@ public final class AlarmClockFragment extends DeskClockFragment implements
     // can not be found, and toast message will pop up that the alarm has be deleted.
     public static final String SCROLL_TO_ALARM_INTENT_EXTRA = "deskclock.scroll.to.alarm";
 
+    private static final String TAG = "AlarmClockFragment";
     private static final String KEY_EXPANDED_ID = "expandedId";
 
     private Context mContext;
     private SharedPreferences mPrefs;
+    private Uri mPendingAlarmSound;  // For holding recorded sound until alarm is created
 
     // Updates "Today/Tomorrow" in the UI when midnight passes.
     private final Runnable mMidnightUpdater = new MidnightRunnable();
@@ -523,13 +534,50 @@ public final class AlarmClockFragment extends DeskClockFragment implements
     @Override
     public void onFabClick(@NonNull ImageView fab) {
         mAlarmUpdateHandler.hideUndoBar();
+        
+        // Just a tap - use default turkey sound and show helpful message
+        
+        // Copy the default turkey sound to internal storage so it can be accessed
+        TimerRecordingStorage storage = new TimerRecordingStorage(getContext());
+        File turkeyFile = new File(storage.getRecordingsDirectory(), "turkey_default.m4a");
+        
+        // Copy from raw resource to internal storage if not already there
+        if (!turkeyFile.exists()) {
+            try {
+                java.io.InputStream input = getContext().getResources().openRawResource(
+                    getContext().getResources().getIdentifier("turkey_default", "raw", getContext().getPackageName()));
+                java.io.FileOutputStream output = new java.io.FileOutputStream(turkeyFile);
+                
+                byte[] buffer = new byte[1024];
+                int bytes;
+                while ((bytes = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, bytes);
+                }
+                
+                input.close();
+                output.close();
+            } catch (IOException e) {
+                Log.e(TAG, "Failed to copy turkey sound", e);
+            }
+        }
+        
+        // Set the pending alarm sound
+        mPendingAlarmSound = Uri.fromFile(turkeyFile);
+        
+        // Show helpful snackbar about holding for custom recording
+        com.google.android.material.snackbar.Snackbar.make(
+            fab, 
+            "You can hold the add button to record a custom sound", 
+            com.google.android.material.snackbar.Snackbar.LENGTH_LONG
+        ).show();
+        
         startCreatingAlarm();
     }
 
     @Override
     public void onFabLongClick(@NonNull ImageView fab) {
         mAlarmUpdateHandler.hideUndoBar();
-        startCreatingAlarmWithDelay();
+        startHoldToRecordAlarm(fab);
     }
 
     @Override
@@ -565,9 +613,152 @@ public final class AlarmClockFragment extends DeskClockFragment implements
         mAlarmTimeClickHandler.setSelectedAlarm(null);
         mAlarmTimeClickHandler.showAlarmDelayPickerDialog();
     }
+    
+    private void startHoldToRecordAlarm(ImageView fab) {
+        // Show recording snackbar
+        final com.google.android.material.snackbar.Snackbar snackbar = 
+            com.google.android.material.snackbar.Snackbar.make(
+                fab, "HOLD TO RECORD", com.google.android.material.snackbar.Snackbar.LENGTH_INDEFINITE);
+        
+        // Make the text bigger and bolder
+        View snackbarView = snackbar.getView();
+        android.widget.TextView textView = snackbarView.findViewById(
+            com.google.android.material.R.id.snackbar_text);
+        textView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 24);
+        textView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        textView.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        
+        snackbar.show();
+        
+        // Start recording
+        startRecordingWithHold(fab, snackbar);
+    }
+    
+    private void startRecordingWithHold(ImageView fab, com.google.android.material.snackbar.Snackbar snackbar) {
+        final VoiceRecorder recorder = new VoiceRecorder();
+        final AlarmRecordingStorage storage = new AlarmRecordingStorage(getContext());
+        
+        // Use a temporary alarm ID (0) for new alarm recordings
+        final File recordingFile = storage.createRecordingFile(0);
+        
+        // Prepare the recorder with the file and callback
+        boolean prepared = recorder.prepare(recordingFile, new VoiceRecorder.RecordingCallback() {
+            @Override
+            public void onRecordingStarted() {
+                // Update snackbar to show recording
+                getActivity().runOnUiThread(() -> {
+                    View snackbarView = snackbar.getView();
+                    android.widget.TextView textView = snackbarView.findViewById(
+                        com.google.android.material.R.id.snackbar_text);
+                    textView.setText("RECORDING...");
+                });
+            }
+            
+            @Override
+            public void onRecordingStopped(File file, long durationMs) {
+                // Recording stopped, now normalize
+                File normalizedFile = new File(recordingFile.getParentFile(), 
+                    "normalized_" + recordingFile.getName());
+                    
+                AudioNormalizer.normalizeAudio(recordingFile, normalizedFile,
+                    new AudioNormalizer.NormalizationCallback() {
+                        @Override
+                        public void onNormalizationStarted() {}
+                        
+                        @Override
+                        public void onNormalizationProgress(int progress) {}
+                        
+                        @Override
+                        public void onNormalizationComplete(File normalizedFile, float gainApplied) {
+                            getActivity().runOnUiThread(() -> {
+                                // Set the pending alarm sound
+                                mPendingAlarmSound = Uri.fromFile(normalizedFile);
+                                // Start creating the alarm with the recording
+                                startCreatingAlarm();
+                            });
+                        }
+                        
+                        @Override
+                        public void onNormalizationError(String error, Exception cause) {
+                            getActivity().runOnUiThread(() -> {
+                                com.google.android.material.snackbar.Snackbar.make(
+                                    fab, "Recording error: " + error, 
+                                    com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+                                // Still create alarm but without custom sound
+                                mPendingAlarmSound = null;
+                                startCreatingAlarm();
+                            });
+                        }
+                    });
+            }
+            
+            @Override
+            public void onRecordingError(String error, Exception cause) {
+                getActivity().runOnUiThread(() -> {
+                    snackbar.dismiss();
+                    com.google.android.material.snackbar.Snackbar.make(
+                        fab, "Recording failed: " + error, 
+                        com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+                });
+            }
+            
+            @Override
+            public void onAmplitudeUpdate(int amplitude, long elapsedMs) {
+                // Could update UI with amplitude if needed
+            }
+        });
+        
+        if (!prepared) {
+            snackbar.dismiss();
+            com.google.android.material.snackbar.Snackbar.make(
+                fab, "Failed to prepare recorder", 
+                com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Start recording
+        if (!recorder.startRecording()) {
+            snackbar.dismiss();
+            com.google.android.material.snackbar.Snackbar.make(
+                fab, "Failed to start recording", 
+                com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Set up touch listener to stop recording when released
+        fab.setOnTouchListener((v, event) -> {
+            if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
+                // Released - stop recording
+                recorder.stopRecording();
+                snackbar.dismiss();
+                
+                // Remove touch listener
+                fab.setOnTouchListener(null);
+                return true;
+            }
+            return false;
+        });
+        
+        // Auto-stop after 5 seconds
+        fab.postDelayed(() -> {
+            if (recorder.isRecording()) {
+                recorder.stopRecording();
+                snackbar.dismiss();
+                fab.setOnTouchListener(null);
+            }
+        }, 5000);
+    }
 
     public void removeItem(AlarmItemHolder itemHolder) {
         mItemAdapter.removeItem(itemHolder);
+    }
+    
+    public Uri getPendingAlarmSound() {
+        return mPendingAlarmSound;
+    }
+    
+    public void clearPendingAlarmSound() {
+        mPendingAlarmSound = null;
     }
 
     public void setLabel(Alarm alarm, String label) {

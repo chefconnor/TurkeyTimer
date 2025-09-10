@@ -238,9 +238,14 @@ final class TimerModel {
      * @return the newly added timer
      */
     Timer addTimer(long length, String label, String buttonTime, boolean deleteAfterUse) {
+        return addTimer(length, label, buttonTime, deleteAfterUse, null, null);
+    }
+
+    Timer addTimer(long length, String label, String buttonTime, boolean deleteAfterUse, 
+                   String customSoundUri, String customSoundLabel) {
         // Create the timer instance.
         Timer timer = new Timer(-1, RESET, length, length, Timer.UNUSED, Timer.UNUSED, length,
-                label, buttonTime, deleteAfterUse);
+                label, buttonTime, deleteAfterUse, customSoundUri, customSoundLabel);
 
         // Add the timer to permanent storage.
         timer = TimerDAO.addTimer(mPrefs, timer);
@@ -710,7 +715,7 @@ final class TimerModel {
         // If the timer is the first to expire, start ringing.
         if (afterState == EXPIRED && mRingingIds.add(after.getId()) && mRingingIds.size() == 1) {
             AlarmAlertWakeLock.acquireCpuWakeLock(mContext);
-            TimerKlaxon.start(mContext, mPrefs);
+            TimerKlaxon.start(mContext, mPrefs, after);
             stopRingtoneAfterDelay();
         }
 

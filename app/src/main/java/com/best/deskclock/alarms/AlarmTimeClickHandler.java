@@ -442,6 +442,16 @@ public final class AlarmTimeClickHandler implements OnTimeSetListener {
         alarm.snoozeDuration = SettingsDAO.getSnoozeLength(prefs);
         alarm.crescendoDuration = SettingsDAO.getAlarmVolumeCrescendoDuration(prefs);
         alarm.alarmVolume = audioManager.getStreamVolume(STREAM_ALARM);
+        
+        // Check if the fragment has a pending alarm sound (from recording or turkey default)
+        if (mFragment instanceof AlarmClockFragment) {
+            AlarmClockFragment alarmFragment = (AlarmClockFragment) mFragment;
+            if (alarmFragment.getPendingAlarmSound() != null) {
+                alarm.alert = alarmFragment.getPendingAlarmSound();
+                // Clear the pending sound after using it
+                alarmFragment.clearPendingAlarmSound();
+            }
+        }
 
         return alarm;
     }

@@ -1,119 +1,23 @@
 <!--suppress CheckImageSize -->
 # Clock
-Clock is a customizable and privacy-conscious open-source clock, based on AOSP Clock.
+TurkeyTimer is a modified version of BlackHawky's Clock, in-turn based on AOSP Clock.
+Much respect to BlackHawky, a very talented developer.
 
-[<img src="/images/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/BlackyHawky/Clock/releases)
-[<img src="/images/badge_f-droid.png" alt="Get it on F-Droid" height="80">](https://f-droid.org/packages/com.best.deskclock/)
-[<img src="/images/badge_izzy_on_droid.png" alt="Get it on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/com.best.deskclock/)
-[<img src="/images/badge_openApk.png" alt="Get it on OpenApk" height="80">](https://www.openapk.net/clock/com.best.deskclock/)
+[<img src="/images/badge_github.png" alt="Get Clock on GitHub" height="80">](https://github.com/BlackyHawky/Clock/releases)
+[<img src="/images/badge_f-droid.png" alt="Get Clock on F-Droid" height="80">](https://f-droid.org/packages/com.best.deskclock/)
+[<img src="/images/badge_izzy_on_droid.png" alt="Get Clock on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/com.best.deskclock/)
+[<img src="/images/badge_openApk.png" alt="Get Clock on OpenApk" height="80">](https://www.openapk.net/clock/com.best.deskclock/)
 
-## Table of Contents
+TurkeyTimer lets you record the alarm tone that you want for the timer or the alarm, when that timer or alarm is set.
+When you press and hold the 'start' button for the timer or the '+' button for the alarm, that recording is being made. If you just tap that button, a default ring is used.
+The purpose is to help manage alarms for a complex meal like the American ThanksGiving feast. So when the alarm goes off, it can say "Baste the turkey" instead of you having to write the label for that timer.
+This should be a very familiar interface to droid users. I have removed the stopwatch and clock, since this seems like it is not a part of making a large dinner feast.
 
-- [Features](#features)
-  * [Common Issues](#common-issues)
-- [Contributing](#contributing-)
-  * [Reporting Issues](#reporting-issues)
-  * [Translation](#translation)
-  * [Code Contribution](#code-contribution)
-- [License](#license)
-- [Screenshots](#screenshots)
-- [Credits](#credits)
 
-# Features
-* Set the alarms to a specific date;
-* Flip and shake action to dismiss/postpone alarm;
-* Turn off/postpone the alarm with the power button or volume buttons;
-* For some Snapdragon devices only, the alarm is triggered when they are switched off;
-  * Unfortunately, this feature may not work on some devices despite the presence of the _“com.qualcomm.qti.poweroffalarm”_ system app. See the discussion [here](https://github.com/BlackyHawky/Clock/issues/88).
-* Swipe to delete an alarm;
-* Duplicate alarms;
-* Customizable alarm title;
-* Customizable ringtone;
-* Ability to play ringtones randomly;
-* Light, dark or system theme;
-* AMOLED mode for dark theme;
-* Digital or analog clock style;
-* Display home time when traveling;
-* Display the time in many cities around the world;
-* Timer and stopwatch included;
-* Possibility of sharing your stopwatch with your contacts;
-* Customizable interface;
-* Customizable screensaver;
-* Modern widgets;
-* Customizable widgets;
-* Support for tiles in quick settings (for Android 7+);
-* Backup and restore application data (except custom ringtones);
-* Material design;
-* Dynamic colors for Android 12+;
-* Support for [Reproducible Builds](https://reproducible-builds.org/). See the discussion [here](https://github.com/BlackyHawky/Clock/issues/140).
-
-## Common Issues
-
-Issues may occur on specific devices due to the limited number of devices to test the application.
-
-⚠ _<b>As I'm not an expert developer, some problems may unfortunately not be solved without help.</b>_ ⚠
-
-# Contributing ❤
-
-## Reporting Issues
-
-Whether you encountered a bug, or want to see a new feature in Clock, you can contribute to the project by opening a new issue [here](https://github.com/BlackyHawky/Clock/issues). Your help is always welcome!
-
-Before opening a new issue, be sure to check the following:
-- **Does the issue already exist?** Make sure a similar issue has not been reported by browsing [existing issues](https://github.com/BlackyHawky/Clock/issues). Please search open and closed issues.
-- **Is the issue still relevant?** Make sure your issue is not already fixed in the latest version of Clock.
-- **Did you use the issue template?** It is important to make life of our kind contributors easier by avoiding issues that miss key information to their resolution.
-  Note that issues that ignore part of the issue template will likely get treated with very low priority, as often they are needlessly hard to read or understand (e.g. huge screenshots, or addressing multiple topics).
-
-## Translation
-
-### _Thank you to everyone who contributes to the translation of the app._ 🙏
-
-Translations can be added using [Weblate](https://translate.codeberg.org/projects/clock/). You will need an account to update translations and add languages. Add the language you want to translate to in Languages -> Manage translated languages in the top menu bar.
-Updating translations in a PR will not be accepted, as it may cause conflicts with Weblate translations.
-
-<details>
-<summary><b>Click here to see the translation status</b></summary>
-<br>
-
-[![Translation status](https://translate.codeberg.org/widget/clock/clock/multi-auto.svg)](https://translate.codeberg.org/engage/clock/)
-</details>
-
-## Code Contribution
-
-### Getting Started
-
-Clock project is based on Gradle and Android Gradle Plugin. To get started, you can install [Android Studio](https://developer.android.com/studio), and import project 'from Version Control / Git / Github' by providing this git repository [URL](https://github.com/BlackyHawky/Clock.git) (or git SSH URL).
-Of course you can also use any other compatible IDE, or work with text editor and command line.
-
-Once everything is up correctly, you're ready to go!
-
-### Guidelines
-
-Clock is a complex application, when contributing, you must take a step back and make sure your contribution:
-- **Is actually wanted**. Best check related open issues before you start working on a PR. Issues with "help wanted" label are accepted, but still it would be good if you announced that you are working on it.
-  If there is no issue related to your intended contribution, it's a good idea to open a new one to avoid disappointment of the contribution not being accepted. For small changes or fixing obvious bugs this step is not necessary.
-- **Is only about a single thing**. Mixing unrelated contributions into a single PR is hard to review and can get messy.
-- **Has a proper description**. What your contribution does is usually less obvious to reviewers than for yourself. A good description helps a lot for understanding what is going on, and for separating wanted from unintended changes in behavior.
-- **Uses already in-place mechanism and take advantage of them**. In other terms, does not reinvent the wheel or uses shortcuts that could alter the consistency of the existing code.
-- **Has a low footprint**. Some parts of the code are executed very frequently, and the keyboard should stay responsive even on older devices.
-- **Does not bring any non-free code or proprietary binary blobs**. This also applies to code/binaries with unknown licenses. Make sure you do not introduce any closed-source library from Google.
-  If your contribution contains code that is not your own, provide a link to the source.
-- **Complies with the user privacy principle Clock follows**.
-
-Please leave dependency upgrades to the maintainers, unless it's an actual security issue.
-
-# License
-
-Clock is licensed under GNU General Public License v3.0.
-
-> Permissions of this strong copyleft license are conditioned on making available complete source code of licensed works and modifications, which include larger works using a licensed work, under the same license. Copyright and license notices must be preserved. Contributors provide an express grant of patent rights.
 
 See repo's [LICENSE](/LICENSE) file.
 
 Since the app is based on Apache 2.0 licensed AOSP Clock, an [Apache 2.0](LICENSE-Apache-2.0) license file is provided too.
-
-# Screenshots
 
 <details>
 <summary><b>Click here to see screenshots</b></summary>
@@ -133,8 +37,3 @@ Since the app is based on Apache 2.0 licensed AOSP Clock, an [Apache 2.0](LICENS
  <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/13.jpg" alt="Screenshot 13" width="200" />
  <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/14.jpg" alt="Screenshot 14" width="200" />
 </details>
-
-# Credits
-- [qw123wh](https://github.com/qw123wh)
-- [crDroid Android](https://github.com/crdroidandroid/android_packages_apps_DeskClock)
-- [LineageOS](https://github.com/LineageOS/android_packages_apps_DeskClock)
